@@ -155,18 +155,24 @@ class CodeEditorsPanel(tk.Frame):
 
     def show_warning(self, message: str, is_error: bool = False):
         if is_error:
-            bg, border, fg = "#fce8e6", "#d93025", "#c5221f"
+            bg, border, fg = "#fce8e6", "#f2b8b5", "#d62515"
         else:
             bg, border, fg = "#fef7e0", "#f9ab00", "#b06000"
 
         self.warning_card.set_colors(bg, border)
         self.warning_label.configure(text=message, bg=bg, fg=fg)
+
+        self.warning_wrapper.pack_propagate(True)
+
         if not self.warning_card.winfo_ismapped():
-            self.warning_card.pack(fill=tk.X, pady=(4, 4))
+            self.warning_card.pack(fill=tk.X, pady=(0, 8))
 
     def hide_warning(self):
         if self.warning_card.winfo_ismapped():
             self.warning_card.pack_forget()
+
+        self.warning_wrapper.pack_propagate(False)
+        self.warning_wrapper.configure(height=1)
 
     def validate(self, silent_empty: bool = True) -> bool:
         is_valid, msg, is_error = file_manager.validate_inputs(
