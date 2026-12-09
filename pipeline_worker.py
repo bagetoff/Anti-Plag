@@ -79,6 +79,9 @@ class ComparisonWorker:
             result = compare_py.compare(text_a, text_b)
 
         highlight_data = highlights.get_highlights(text_a, text_b, lang)
+        if lang == "C++":
+            highlight_data["asm_a"] = result.get("asm_a", "")
+            highlight_data["asm_b"] = result.get("asm_b", "")
 
         if self._wait_or_cancel():
             self.on_cancel()
