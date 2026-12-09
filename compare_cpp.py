@@ -98,6 +98,8 @@ def compare(text_a, text_b, k=3):
         "percent": combined_percent,
         "gcc_percent": gcc_percent,
         "has_gcc": True,
+        "asm_a": asm_res.get("asm_a", ""),
+        "asm_b": asm_res.get("asm_b", ""),
         "criteria": [
             {
                 "name": "Расстояние Левенштейна",
@@ -110,7 +112,7 @@ def compare(text_a, text_b, k=3):
                 "note": f"Доля совпадающих последовательностей из {k} токенов подряд",
             },
             {
-                "name": "Оптимизированный ассемблер",
+                "name": "Ассемблер (GCC -O2)",
                 "value": asm_res["value"],
                 "note": asm_res["note"],
             },
