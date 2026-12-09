@@ -88,25 +88,50 @@ def normalize_asm(asm_text: str) -> list[str]:
 def compare_asm(text_a: str, text_b: str, lev_sim_func, kgram_sim_func, k: int = 3) -> dict:
     gpp = find_gpp()
     if not gpp:
+        msg = "Компилятор g++ не найден (положите mingw64 рядом с программой)"
         return {
             "ok": False,
             "value": None,
-            "note": "Компилятор g++ не найден (положите mingw64 рядом с программой)",
+            "note": msg,
+            "asm_a": msg,
+            "asm_b": msg,
         }
 
     ok_a, res_a = compile_to_asm(text_a, gpp)
-    if not ok_a:
-        return {"ok": False, "value": None, "note": f"1-й файл не скомпилировался: {res_a}"}
-
     ok_b, res_b = compile_to_asm(text_b, gpp)
+
+    asm_a_text = res_a if ok_a else f"Ошибка компиляции 1-го файла:\n{res_a}"
+    asm_b_text = res_b if ok_b else f"Ошибка компиляции 2-го файла:\n{res_b}"
+
+    if not ok_a:
+        return {
+            "ok": False,
+            "value": None,
+            "note": f"1-й файл не скомпилировался: {res_a}",
+            "asm_a": asm_a_text,
+            "asm_b": asm_b_text,
+        }
+
     if not ok_b:
-        return {"ok": False, "value": None, "note": f"2-й файл не скомпилировался: {res_b}"}
+        return {
+            "ok": False,
+            "value": None,
+            "note": f"2-й файл не скомпилировался: {res_b}",
+            "asm_a": asm_a_text,
+            "asm_b": asm_b_text,
+        }
 
     ins_a = normalize_asm(res_a)
     ins_b = normalize_asm(res_b)
 
     if not ins_a or not ins_b:
-        return {"ok": False, "value": None, "note": "После оптимизации -O2 не осталось инструкций"}
+        return {
+            "ok": False,
+            "value": None,
+            "note": "После оптимизации -O2 не осталось инструкций",
+            "asm_a": asm_a_text,
+            "asm_b": asm_b_text,
+        }
 
     lev = lev_sim_func(ins_a, ins_b)
     kgr = kgram_sim_func(ins_a, ins_b, k)
@@ -116,4 +141,6 @@ def compare_asm(text_a: str, text_b: str, lev_sim_func, kgram_sim_func, k: int =
         "ok": True,
         "value": score,
         "note": f"Компиляция файлов (GCC v16.2.0 -O2)\n{len(ins_a)} инструкций в 1-ом файле, {len(ins_b)} - во 2-ом",
+        "asm_a": asm_a_text,
+        "asm_b": asm_b_text,
     }
