@@ -65,13 +65,14 @@ class ComparisonWorker:
                 return
 
             self.on_progress(pct, label)
-            time.sleep(random.choice([0.6, 0.8, 1.0]))
+            time.sleep(random.choice([0.2, 0.4, 0.5]))
 
         if self._wait_or_cancel():
             self.on_cancel()
             return
 
         if lang == "C++":
+            self.on_progress(87, "Компиляция в GCC -O2")
             result = compare_cpp.compare(text_a, text_b)
         elif lang == "Pascal ABC":
             result = compare_pas.compare(text_a, text_b)
@@ -88,7 +89,7 @@ class ComparisonWorker:
             return
 
         self.on_progress(93, "Подсчёт итога")
-        time.sleep(0.4)
+        time.sleep(0.2)
 
         self.on_progress(100, "Готово!")
         time.sleep(0.3)
