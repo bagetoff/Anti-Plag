@@ -141,7 +141,7 @@ class ToggleSwitch(tk.Frame):
         parent,
         text: str,
         variable: tk.BooleanVar,
-        width: int = 38,
+        width: int = 40,
         height: int = 22,
         on_color: str = "#34c759",
         off_color: str = "#cfd4da",
@@ -209,13 +209,13 @@ class ToggleSwitch(tk.Frame):
         target = 1.0 if self.variable.get() else 0.0
         diff = target - self._pos
 
-        if abs(diff) <= 0.08:
+        if abs(diff) <= 0.06:
             self._pos = target
             self._anim_job = None
             self._draw()
             return
 
-        self._pos += diff * 0.38
+        self._pos += diff * 0.35
         self._draw()
         self._anim_job = self.after(12, self._animate)
 
@@ -223,27 +223,36 @@ class ToggleSwitch(tk.Frame):
         self.canvas.delete("all")
         w, h = self._switch_w, self._switch_h
         pad = 1
-        d = h - pad * 2
-        r = d / 2
+        x1, y1 = pad, pad
+        x2, y2 = w - 1 - pad, h - 1 - pad
+        d = y2 - y1
+        r = d // 2
 
         track_color = self._lerp_color(self._off_color, self._on_color, self._pos)
 
-        self.canvas.create_oval(pad, pad, pad + d, pad + d, fill=track_color, outline="")
-        self.canvas.create_oval(w - pad - d, pad, w - pad, pad + d, fill=track_color, outline="")
-        self.canvas.create_rectangle(pad + r, pad, w - pad - r, pad + d, fill=track_color, outline="")
-
-        knob_pad = 3
-        knob_d = h - knob_pad * 2
-        min_x = knob_pad
-        max_x = w - knob_pad - knob_d
-        kx = min_x + (max_x - min_x) * self._pos
-
         self.canvas.create_oval(
-            kx,
-            knob_pad,
-            kx + knob_d,
-            knob_pad + knob_d,
+            x1, y1, x1 + d, y2, fill=track_color, outline=track_color, width=1
+        )
+        self.canvas.create_oval(
+            x2 - d, y1, x2, y2, fill=track_color, outline=track_color, width=1
+        )
+        self.canvas.create_rectangle(
+            x1 + r, y1, x2 - r, y2, fill=track_color, outline=track_color, width=1
+        )
+
+        inset = 2
+        ky1 = y1 + inset
+        ky2 = y2 - inset
+        knob_d = ky2 - ky1
+        min_x = x1 + inset
+        max_x = x2 - inset - knob_d
+        kx1 = round(min_x + (max_x - min_x) * self._pos)
+        kx2 = kx1 + knob_d
+
+        knob_outline = self._lerp_color("#b8c0c8", "#27a847", self._pos)
+        self.canvas.create_oval(
+            kx1, ky1, kx2, ky2,
             fill="#ffffff",
-            outline="#bfc5cc",
+            outline=knob_outline,
             width=1,
         )
