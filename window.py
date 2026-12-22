@@ -1,3 +1,6 @@
+import ctypes
+import sys
+from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 
@@ -11,8 +14,10 @@ from pipeline_worker import ComparisonWorker
 
 class AntiPlagApp(tk.Tk):
     def __init__(self):
+        self._set_windows_app_id()
         super().__init__()
         self.title("AntiPlag App")
+        self._set_window_icon()
 
         self._setup_window_geometry()
         self._apply_styles()
@@ -24,6 +29,41 @@ class AntiPlagApp(tk.Tk):
             on_complete=self._on_worker_complete,
             on_cancel=self._on_worker_cancelled,
         )
+
+    @staticmethod
+    def _set_windows_app_id():
+        if sys.platform == "win32":
+            try:
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("antiplag.desktop.app")
+            except Exception:
+                pass
+
+    def _set_window_icon(self):
+        search_dirs = []
+        if getattr(sys, "frozen", False):
+            search_dirs.append(Path(sys.executable).parent)
+            meipass = getattr(sys, "_MEIPASS", None)
+            if meipass:
+                search_dirs.append(Path(meipass))
+        search_dirs.append(Path(__file__).parent)
+
+        for directory in search_dirs:
+            png_path = directory / "logo.png"
+            if png_path.exists():
+                try:
+                    self._icon_img = tk.PhotoImage(file=str(png_path))
+                    self.iconphoto(True, self._icon_img)
+                    return
+                except tk.TclError:
+                    pass
+
+            ico_path = directory / "logo.ico"
+            if ico_path.exists():
+                try:
+                    self.iconbitmap(default=str(ico_path))
+                    return
+                except tk.TclError:
+                    pass
 
     def _setup_window_geometry(self):
         screen_w = self.winfo_screenwidth()
